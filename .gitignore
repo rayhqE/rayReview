@@ -149,3 +149,8 @@ vite.config.ts.timestamp-*
 .turbo
 /Assignments
 /lib/generated/prisma
+
+# AI agent skill docs
+/.agents/
+/.claude/skills/
+/.windsurf/
