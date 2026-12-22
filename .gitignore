@@ -154,3 +154,7 @@ vite.config.ts.timestamp-*
 /.agents/
 /.claude/skills/
 /.windsurf/
+
+# misc
+.DS_Store
+*.pem
