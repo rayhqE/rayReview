@@ -1,10 +1,7 @@
 import { generateText } from "ai";
 import { openrouter } from "@/features/ai";
-import type { CodeChunk } from "../types/review";
 
 const REVIEW_MODEL = "openrouter/free";
-// Free models have limited context; anything past this is not reviewed
-const MAX_DIFF_CHARS = 60_000;
 
 const SYSTEM_PROMPT = `You are an expert code reviewer with deep knowledge of software engineering best practices, security, and performance optimization.
 
@@ -48,7 +45,10 @@ Then use this structure if there are findings:
 type ReviewInput = {
   repoFullName: string;
   title: string;
-  chunks: CodeChunk[];
+  /** Chunks retrieved from the PR's Pinecone namespace */
+  contextSnippets: string[];
+  /** Optional chunks from repo-sync namespace (full codebase context) */
+  repoContextSnippets: string[];
 };
 
 function buildRepoContextSection(repoContextSnippets: string[]) {
@@ -65,23 +65,19 @@ function buildRepoContextSection(repoContextSnippets: string[]) {
   ${repoContext}`;
 }
 
-function buildDiffSection(chunks: CodeChunk[]) {
-  return chunks
-    .map((chunk) => `File: ${chunk.filePath}\n${chunk.text}`)
-    .join("\n\n")
-    .slice(0, MAX_DIFF_CHARS);
-}
-
 export async function generateReview(input: ReviewInput) {
+  const context = input.contextSnippets.join("\n\n---\n\n");
+  const repoContextSection = buildRepoContextSection(input.repoContextSnippets);
+
   const { text } = await generateText({
     model: openrouter(REVIEW_MODEL),
     system: SYSTEM_PROMPT,
     prompt: `Repository: ${input.repoFullName}
     Pull request title: ${input.title}
-
-Diff:
-
-${buildDiffSection(input.chunks)}`,
+  
+  Code changes:
+  
+  ${context}${repoContextSection}`,
   });
 
   return text;
