@@ -17,6 +17,11 @@ export function chunkPrFiles(prNumber: number, files: PrFile[]): CodeChunk[] {
       const part = start / MAX_CHUNK_LINES;
       const text = lines.slice(start, start + MAX_CHUNK_LINES).join("\n");
 
+      // Pinecone rejects the whole batch if any chunk has no text to embed.
+      if (!text.trim()) {
+        continue;
+      }
+
       chunks.push({
         id: buildChunkId(prNumber, file.filePath, part),
         filePath: file.filePath,
