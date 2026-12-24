@@ -4,6 +4,7 @@ import { getGithubApp } from "../utils/github-app";
 import { getUserIdByInstallationId } from "./installation";
 
 import { prisma } from "@/lib/db";
+import { canUserReview } from "@/features/billing/server/usage";
 
 const REVIEWABLE_ACTIONS = ["opened", "synchronize", "reopened"];
 
@@ -56,13 +57,27 @@ export async function handleGithubWebhook(request: Request) {
   }
 
   const pullRequest = await savePullRequest(event);
+  const userId = await getUserIdByInstallationId(event.installation.id);
+
+  if (userId) {
+    const allowed = await canUserReview(userId);
+    if (!allowed) {
+      await prisma.pullRequest.update({
+        where: {
+          id: pullRequest.id,
+        },
+        data: {
+          status: "rate_limited",
+        },
+      });
+      return Response.json({ received: true, rateLimited: true });
+    }
+  }
 
   await inngest.send({
     name: "github/pr.received",
     data: { pullRequestId: pullRequest.id },
   });
-
-  const userId = await getUserIdByInstallationId(event.installation.id);
 
   return Response.json({ received: true });
 }
