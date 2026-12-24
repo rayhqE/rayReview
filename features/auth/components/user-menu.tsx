@@ -15,7 +15,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { CaretCircleUpIcon, SignOutIcon } from "@phosphor-icons/react";
-import { SIGN_IN_PATH } from "../utils";
 
 const DEFAULT_PLAN = "Free";
 
@@ -79,7 +78,7 @@ export function UserMenu({
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          router.push(SIGN_IN_PATH);
+          router.push("/");
         },
       },
     });
