@@ -15,7 +15,7 @@ import {
 const manrope = Manrope({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "rayReview · AI reviews for your pull requests",
+  title: "rayReview",
   description:
     "rayReview reads your GitHub pull requests and comments with bugs, security risks and suggestions.",
 };

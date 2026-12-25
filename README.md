@@ -2,6 +2,10 @@
 
 AI code review for your GitHub pull requests.
 
+**Live:** [ray-review.vercel.app](https://ray-review.vercel.app)
+
+![rayReview landing page](public/thumbnail.png)
+
 rayReview is a web app that gives every pull request a first review. You install its GitHub App on your repositories, and when a pull request is opened or updated, rayReview reads the changes and posts a comment covering bugs, security risks and suggestions. Your team starts from a reviewed diff instead of a blank one.
 
 It does not replace human review. It catches what it can early, so reviewers can spend their time on design and intent.
@@ -11,6 +15,7 @@ It does not replace human review. It catches what it can early, so reviewers can
 - Sign in with GitHub and install the GitHub App on your repositories
 - Automatic reviews when a pull request is opened, reopened or updated
 - Reviews posted as comments on the pull request
+- Review history in the dashboard, with each review rendered as Markdown
 - Optional repository sync, so reviews can use the rest of your codebase
 - Dashboard to manage the GitHub connection, repositories and subscription
 - Free plan with 5 reviews a month, and a Pro plan with unlimited reviews
