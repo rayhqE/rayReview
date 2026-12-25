@@ -4,6 +4,9 @@ import type { GithubInstallationStatus } from "@/features/dashboard/lib/types";
 import { getGithubApp } from "@/features/github/utils/github-app";
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { Octokit } from "octokit";
+import { auth } from "@/lib/auth";
 
 function getAccountLogin(
   account: { login?: string; slug?: string } | null | undefined,
@@ -43,6 +46,40 @@ export async function getInstallationStatus(userId: string) {
     accountLogin: installation.accountLogin,
     installedAt: installation.createdAt.toISOString(),
   };
+}
+
+/**
+ * Asks GitHub, with the signed-in user's own token, whether they can access this
+ * installation. The id in the callback URL can be edited, so it isn't trusted.
+ */
+export async function userCanAccessInstallation(
+  userId: string,
+  installationId: number,
+) {
+  try {
+    const account = await prisma.account.findFirst({
+      where: { userId, providerId: "github" },
+      select: { id: true },
+    });
+
+    if (!account) {
+      return false;
+    }
+
+    const { accessToken } = await auth.api.getAccessToken({
+      body: { accountId: account.id },
+      headers: await headers(),
+    });
+    const octokit = new Octokit({ auth: accessToken });
+    const installations = await octokit.paginate("GET /user/installations", {
+      per_page: 100,
+    });
+
+    return installations.some(({ id }) => id === installationId);
+  } catch (error) {
+    console.error("Could not verify GitHub installation", error);
+    return false;
+  }
 }
 
 export async function saveInstallation(userId: string, installationId: number) {

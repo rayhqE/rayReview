@@ -1,5 +1,8 @@
 import { DASHBOARD_ROUTES } from "@/features/dashboard/lib/routes";
-import { saveInstallation } from "@/features/github/server/installation";
+import {
+  saveInstallation,
+  userCanAccessInstallation,
+} from "@/features/github/server/installation";
 import { getServerSession } from "@/features/auth/actions";
 import { redirect } from "next/navigation";
 
@@ -23,6 +26,15 @@ export async function GET(request: Request) {
   }
 
   if (installationId) {
+    const allowed = await userCanAccessInstallation(
+      session.user.id,
+      Number(installationId),
+    );
+
+    if (!allowed) {
+      redirect(`${DASHBOARD_ROUTES.github}?error=unverified`);
+    }
+
     await saveInstallation(session.user.id, Number(installationId));
   }
 
